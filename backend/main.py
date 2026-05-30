@@ -1,7 +1,4 @@
 from fastapi import FastAPI, Depends, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-
 import models
 import schemas
 import crud
@@ -51,4 +48,14 @@ def update_patient(patient_id: int, patient: schemas.PatientCreate, db: Session 
     if not updated:
         raise HTTPException(status_code=404, detail="Patient not found")
 
-    return {"message": "Patient updated successfully"}
+    return updated
+
+
+@app.delete("/patients/{patient_id}")
+def delete_patient(patient_id: int, db: Session = Depends(get_db)):
+    deleted = crud.delete_patient(db, patient_id)
+
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Patient not found")
+
+    return {"message": "Patient deleted successfully"}
